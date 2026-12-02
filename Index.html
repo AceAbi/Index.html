@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>der dümmste aus lol</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#090b12;--panel:#121725;--cyan:#00f5ff;--pink:#ff2bd6;--lime:#b6ff3b;--red:#ff426d;--muted:#8791a8;--line:#283248}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#20274a 0,#090b12 55%);color:#f4f7ff;font:16px/1.45 system-ui,sans-serif;min-height:100vh}header{padding:22px 16px 12px;text-align:center}h1{font-size:clamp(26px,5vw,44px);line-height:1.05;margin:0;font-weight:950;letter-spacing:-1.5px;text-transform:lowercase;text-shadow:0 0 18px #00f5ff55}h1 span{color:var(--cyan)}.tag{color:var(--muted);font-size:12px;letter-spacing:3px;text-transform:uppercase;margin-top:8px}main{width:min(980px,100%);margin:auto;padding:10px 15px 50px}.panel{background:linear-gradient(145deg,#151c2b,#0e1320);border:1px solid var(--line);border-radius:18px;padding:20px;margin:12px 0;box-shadow:0 12px 35px #0005}.hidden{display:none!important}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}h2{font-size:20px;margin:0 0 14px}h3{margin:0 0 8px}p{color:#c3cbe0}.muted{color:var(--muted)}label{display:block;color:#aab5cc;font-size:13px;margin:10px 0 5px}input,select{width:100%;padding:13px 14px;border:1px solid #35415a;border-radius:11px;background:#090e18;color:white;font:inherit;outline:none}input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #00f5ff18}button{border:0;border-radius:11px;padding:12px 16px;font:700 15px system-ui;cursor:pointer;background:var(--cyan);color:#061015;box-shadow:0 0 18px #00f5ff25}button:disabled{opacity:.35;cursor:not-allowed}.secondary{background:#242d42;color:#edf2ff;box-shadow:none;border:1px solid #3b4863}.pink{background:var(--pink);color:#19051a}.green{background:var(--lime);color:#111900}.danger{background:var(--red);color:#20040b}.full{width:100%;margin-top:12px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.roomcode{font-size:32px;font-weight:900;letter-spacing:7px;color:var(--lime);text-align:center;padding:12px;border:1px dashed #6d8d2b;border-radius:12px}.status{display:inline-flex;align-items:center;gap:7px;color:var(--lime);font-size:12px;text-transform:uppercase;letter-spacing:1px}.dot{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 9px var(--lime)}.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}.player{border:1px solid #34415b;background:#101827;border-radius:14px;padding:13px;min-height:116px;position:relative;overflow:hidden}.player.active{border:2px solid var(--cyan);box-shadow:0 0 20px #00f5ff2c}.player.out{opacity:.43;filter:grayscale(1)}.player .name{font-weight:850;overflow-wrap:anywhere}.hearts{font-size:22px;letter-spacing:2px;margin:6px 0}.question{font-size:13px;color:#e5eaff;margin-top:9px}.answer{color:var(--lime);font-size:13px;margin-top:7px;border-top:1px solid #34415b;padding-top:7px}.voteBtn{font-size:12px;padding:7px 10px;margin-top:8px}.timer{font-size:38px;font-weight:950;color:var(--cyan);font-variant-numeric:tabular-nums;text-shadow:0 0 15px #00f5ff55}.bar{height:8px;background:#252e42;border-radius:20px;overflow:hidden;margin:10px 0}.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--pink));width:100%;transition:width .3s}.questionbox{border:1px solid #43516c;background:#0b1220;padding:16px;border-radius:14px;font-size:20px;font-weight:800}.questionbox.good{border-color:var(--lime);box-shadow:0 0 24px #b6ff3b44}.questionbox.bad{border-color:var(--red);box-shadow:0 0 24px #ff426d44}.notice{padding:10px 12px;border-radius:10px;background:#0b2130;color:#9befff;font-size:13px}.small{font-size:12px}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#202b42;color:#c5d2ed;font-size:11px}.hostonly{border:1px dashed #66758f;padding:12px;border-radius:12px;margin-top:12px}.toast{position:sticky;top:8px;z-index:5;background:#16253b;border:1px solid #00f5ff66;padding:10px;border-radius:10px;margin:8px 0;display:none}footer{text-align:center;color:#68738a;font-size:11px;padding:15px}@media(max-width:520px){.panel{padding:15px}.timer{font-size:32px}.roomcode{font-size:26px}}
+</style></head><body>
+<header><h1>der dümmste <span>aus lol</span></h1><div class="tag">general knowledge · party mode</div></header>
+<main><div id="toast" class="toast"></div>
+<section id="home" class="panel"><h2>Willkommen im Chaos.</h2><p>Erstelle einen Raum oder tritt einem bestehenden Spiel bei.</p><div class="grid">
+<div><h3>Raum erstellen</h3><label>Dein Host-Name</label><input id="hostName" maxlength="18" placeholder="z. B. AbiBoss"><label>Fragenpaket</label><select id="packSelect"></select><button id="createBtn" class="full">＋ Raum erstellen</button></div>
+<div><h3>Spiel beitreten</h3><label>Benutzername</label><input id="playerName" maxlength="18" placeholder="Dein Name"><label>Raumcode</label><input id="joinCode" maxlength="6" placeholder="ABC123" style="text-transform:uppercase"><button id="joinBtn" class="full pink">Beitreten →</button></div></div><p class="muted small">Mindestens ein Spieler zusätzlich zum Host wird zum Start benötigt.</p></section>
+<section id="lobby" class="panel hidden"><div class="row" style="justify-content:space-between"><div><span class="status"><i class="dot"></i> Lobby</span><h2 style="margin-top:7px">Warte auf Mitspieler</h2></div><span class="pill" id="rolePill"></span></div><div class="roomcode" id="roomCodeView">------</div><p class="muted small" style="text-align:center">Diesen Code an deine Freunde weitergeben.</p><h3>Spieler im Raum <span id="playerCount" class="muted"></span></h3><div id="lobbyPlayers" class="players"></div><div id="hostLobbyControls"><button id="startBtn" class="full green" disabled>Spiel starten</button><p class="muted small">Du kannst starten, sobald mindestens ein Spieler beigetreten ist.</p></div><div id="guestLobbyNote" class="notice hidden">Du bist dabei! Warte, bis der Host das Spiel startet.</div></section>
+<section id="game" class="hidden"><div class="panel"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><span class="status"><i class="dot"></i> Live game</span><h2 id="roundTitle" style="margin-top:6px">Runde</h2><div class="muted small" id="packLabel"></div></div><div style="text-align:right"><div class="timer" id="timer">03:00</div><div class="small muted">Rundenzeit</div></div></div><div class="bar"><i id="timeBar"></i></div><div id="phaseNotice" class="notice">Die Fragerunde läuft.</div></div>
+<div class="panel"><div class="row" style="justify-content:space-between"><h2>Spieler</h2><span class="pill" id="activeCount"></span></div><div id="playersGrid" class="players"></div></div>
+<div id="hostQuestionPanel" class="panel hidden"><h2>Host-Steuerung</h2><div class="muted small" id="turnLabel">Nächster Spieler</div><div id="currentQuestion" class="questionbox">Noch keine Frage.</div><div class="answer" id="hostAnswer"></div><div class="row" style="margin-top:12px"><button id="correctBtn" class="green" style="flex:1">✓ Richtig</button><button id="wrongBtn" class="danger" style="flex:1">✕ Falsch</button></div><div class="row" style="margin-top:12px"><button id="endRoundBtn" class="secondary">Runde vorzeitig beenden</button><button id="nextPackBtn" class="secondary hidden">Nächstes 60er-Paket wählen</button></div><div id="hostVotePanel" class="hostonly hidden"><b>Host-Abstimmung (nur bei 2 aktiven Spielern)</b><label>Wähle einen Spieler, der eine Stimme erhält</label><select id="hostVoteSelect"></select><button id="hostVoteBtn" class="pink full">Host-Stimme abgeben</button></div><div id="hostVoteEnd" class="hidden"><button id="endVoteBtn" class="full green">Abstimmung beenden & Herzen abziehen</button></div></div>
+<div id="playerWaitPanel" class="panel hidden"><h2>Spiel läuft</h2><p id="playerWaitText" class="muted">Warte auf deine Frage oder die nächste Phase.</p></div></section>
+<section id="spectatorPanel" class="panel hidden"><h2>👀 Zuschauer-Modus</h2><p>Du bist ausgeschieden. Du kannst weiter zuschauen, aber nicht mehr antworten oder abstimmen.</p></section><section class="panel hidden" id="endPanel"><h2>Spiel abgeschlossen</h2><p id="endText"></p><button id="backHome" class="secondary">Zur Startseite</button></section></main><footer>DER DÜMMSTE AUS LOL · NEON PARTY EDITION</footer>
+<script>const PACKS=[
+{"name":"60 Fragen 1 – Geografie","questions":[
+{"q":"Was ist die Hauptstadt von Frankreich?","a":"Paris"},
+{"q":"Welcher Kontinent ist flächenmäßig der größte?","a":"Asien"},
+{"q":"Welcher Fluss fließt durch London?","a":"Themse"},
+{"q":"In welchem Land liegt Machu Picchu?","a":"Peru"},
+{"q":"Wie heißt die Hauptstadt von Japan?","a":"Tokio"},
+{"q":"Welches Land hat die Form eines Stiefels?","a":"Italien"},
+{"q":"Auf welchem Kontinent liegt die Sahara?","a":"Afrika"},
+{"q":"Was ist die Hauptstadt von Kanada?","a":"Ottawa"},
+{"q":"Welches Meer liegt zwischen Europa und Afrika?","a":"Mittelmeer"},
+{"q":"In welchem Land liegt die Stadt Rio de Janeiro?","a":"Brasilien"},
+{"q":"Wie heißt der höchste Berg der Erde?","a":"Mount Everest"},
+{"q":"Welche Stadt wird auch Big Apple genannt?","a":"New York"},
+{"q":"Was ist die Hauptstadt von Australien?","a":"Canberra"},
+{"q":"Welcher Ozean liegt zwischen Amerika und Europa?","a":"Atlantischer Ozean"},
+{"q":"In welchem Land stehen die Pyramiden von Gizeh?","a":"Ägypten"},
+{"q":"Was ist die Hauptstadt von Spanien?","a":"Madrid"},
+{"q":"Welches Land hat die meisten Einwohner?","a":"Indien"},
+{"q":"Auf welchem Kontinent liegt Argentinien?","a":"Südamerika"},
+{"q":"Wie heißt die Hauptstadt von Griechenland?","a":"Athen"},
+{"q":"Welcher deutsche Fluss fließt durch Köln?","a":"Rhein"},
+{"q":"In welchem Land liegt die Region Transsilvanien?","a":"Rumänien"},
+{"q":"Was ist die Hauptstadt von Norwegen?","a":"Oslo"},
+{"q":"Welcher Staat hat die Stadt Istanbul?","a":"Türkei"},
+{"q":"Wie heißt der größte heiße Wüstenraum der Erde?","a":"Sahara"},
+{"q":"Welche Insel ist die größte der Welt?","a":"Grönland"},
+{"q":"Was ist die Hauptstadt von Portugal?","a":"Lissabon"},
+{"q":"In welchem Land liegt der Kilimandscharo?","a":"Tansania"},
+{"q":"Welcher Fluss fließt durch Budapest?","a":"Donau"},
+{"q":"Was ist die Hauptstadt von Südkorea?","a":"Seoul"},
+{"q":"Welches Land grenzt an Deutschland und hat Warschau als Hauptstadt?","a":"Polen"},
+{"q":"Auf welchem Kontinent liegt Nepal?","a":"Asien"},
+{"q":"Wie heißt die Hauptstadt von Irland?","a":"Dublin"},
+{"q":"Welches Land ist für seine Fjorde bekannt?","a":"Norwegen"},
+{"q":"In welchem Land liegt die Stadt Marrakesch?","a":"Marokko"},
+{"q":"Was ist die Hauptstadt von Schweden?","a":"Stockholm"},
+{"q":"Welcher Ozean ist der größte?","a":"Pazifischer Ozean"},
+{"q":"Welches Land hat die Ahornblatt-Flagge?","a":"Kanada"},
+{"q":"Wie heißt die Hauptstadt von Mexiko?","a":"Mexiko-Stadt"},
+{"q":"In welchem Land liegt die Akropolis?","a":"Griechenland"},
+{"q":"Welcher Fluss fließt durch Paris?","a":"Seine"},
+{"q":"Was ist die Hauptstadt von Island?","a":"Reykjavík"},
+{"q":"Welches Land liegt sowohl in Europa als auch in Asien und hat Ankara als Hauptstadt?","a":"Türkei"},
+{"q":"Wie heißt die größte Insel im Mittelmeer?","a":"Sizilien"},
+{"q":"In welchem Land liegt der Taj Mahal?","a":"Indien"},
+{"q":"Was ist die Hauptstadt von Dänemark?","a":"Kopenhagen"},
+{"q":"Welcher See liegt zwischen Deutschland, Österreich und der Schweiz?","a":"Bodensee"},
+{"q":"In welchem Land liegt die Stadt Dubrovnik?","a":"Kroatien"},
+{"q":"Was ist die Hauptstadt von Thailand?","a":"Bangkok"},
+{"q":"Welcher Kontinent hat die wenigsten dauerhaft ansässigen Menschen?","a":"Antarktika"},
+{"q":"Wie heißt die Hauptstadt von Argentinien?","a":"Buenos Aires"},
+{"q":"In welchem Land liegt die Stadt Kyoto?","a":"Japan"},
+{"q":"Welches Gebirge trennt Europa und Asien traditionell?","a":"Ural"},
+{"q":"Was ist die Hauptstadt von Belgien?","a":"Brüssel"},
+{"q":"Welches Land ist für die Stadt Petra bekannt?","a":"Jordanien"},
+{"q":"Wie heißt die Hauptstadt von Finnland?","a":"Helsinki"},
+{"q":"Auf welcher Insel liegt der Vulkan Ätna?","a":"Sizilien"},
+{"q":"Welches Land umschließt Lesotho vollständig?","a":"Südafrika"},
+{"q":"Was ist die Hauptstadt von Kenia?","a":"Nairobi"},
+{"q":"Welcher Kanal verbindet Mittelmeer und Roten Meer?","a":"Suezkanal"},
+{"q":"Wie heißt die Hauptstadt von Österreich?","a":"Wien"}
+]},
+{"name":"60 Fragen 2 – Natur & Wissenschaft","questions":[
+{"q":"Welches Gas atmen Menschen hauptsächlich ein?","a":"Stickstoff"},
+{"q":"Wie viele Beine hat eine Spinne?","a":"Acht"},
+{"q":"Welcher Planet ist der Sonne am nächsten?","a":"Merkur"},
+{"q":"Wie nennt man den Vorgang, bei dem Pflanzen Licht in Energie umwandeln?","a":"Photosynthese"},
+{"q":"Welches Organ pumpt Blut durch den Körper?","a":"Herz"},
+{"q":"Wie viele Knochen hat ein erwachsener Mensch ungefähr?","a":"206"},
+{"q":"Welches Tier ist das größte lebende Säugetier?","a":"Blauwal"},
+{"q":"Wie heißt die Einheit der elektrischen Stromstärke?","a":"Ampere"},
+{"q":"Bei wie viel Grad Celsius gefriert Wasser?","a":"0 Grad"},
+{"q":"Welcher Planet ist als Roter Planet bekannt?","a":"Mars"},
+{"q":"Wie viele Chromosomen hat ein Mensch normalerweise?","a":"46"},
+{"q":"Welches Vitamin bildet der Körper mithilfe von Sonnenlicht?","a":"Vitamin D"},
+{"q":"Wie nennt man Tiere, die nur Pflanzen fressen?","a":"Pflanzenfresser"},
+{"q":"Welches Metall ist bei Raumtemperatur flüssig?","a":"Quecksilber"},
+{"q":"Wie viele Zähne hat ein erwachsener Mensch normalerweise inklusive Weisheitszähnen?","a":"32"},
+{"q":"Was ist härter: Diamant oder Quarz?","a":"Diamant"},
+{"q":"Welches Gas nehmen Pflanzen bei der Photosynthese auf?","a":"Kohlenstoffdioxid"},
+{"q":"Wie heißt die Wissenschaft von den Erdbeben?","a":"Seismologie"},
+{"q":"Welcher Teil der Zelle enthält meist die Erbinformation?","a":"Zellkern"},
+{"q":"Wie viele Planeten hat unser Sonnensystem?","a":"Acht"},
+{"q":"Welches Tier kann seine Farbe zur Tarnung ändern?","a":"Chamäleon"},
+{"q":"Wie nennt man geschmolzenes Gestein an der Erdoberfläche?","a":"Lava"},
+{"q":"Welche Blutkörperchen transportieren Sauerstoff?","a":"Rote Blutkörperchen"},
+{"q":"Was misst ein Thermometer?","a":"Temperatur"},
+{"q":"Wie heißt der natürliche Satellit der Erde?","a":"Mond"},
+{"q":"Welches Tier ist für seinen schwarz-weißen Streifenlook bekannt?","a":"Zebra"},
+{"q":"Wie viele Flügel hat eine Biene?","a":"Vier"},
+{"q":"Welcher Stoff macht Pflanzen grün?","a":"Chlorophyll"},
+{"q":"Wie nennt man den Übergang von flüssig zu gasförmig?","a":"Verdampfen"},
+{"q":"Welcher Planet hat auffällige Ringe?","a":"Saturn"},
+{"q":"Was ist die häufigste Blutgruppe weltweit?","a":"0 positiv"},
+{"q":"Wie heißt die kleinste Einheit eines chemischen Elements?","a":"Atom"},
+{"q":"Welches Organ filtert das Blut und produziert Urin?","a":"Niere"},
+{"q":"Wie viele Herzen hat ein Oktopus?","a":"Drei"},
+{"q":"Welches Tier legt die größten Eier?","a":"Strauß"},
+{"q":"Wie nennt man die Kraft, die Dinge zur Erde zieht?","a":"Schwerkraft"},
+{"q":"Welche Farbe hat reines Kupfersulfat häufig als Kristall?","a":"Blau"},
+{"q":"Was ist H2O?","a":"Wasser"},
+{"q":"Welches Gas ist für den Treibhauseffekt besonders bekannt?","a":"Kohlenstoffdioxid"},
+{"q":"Wie nennt man die Lehre von den Pilzen?","a":"Mykologie"},
+{"q":"Welcher Planet ist der größte im Sonnensystem?","a":"Jupiter"},
+{"q":"Wie viele Kammern hat das menschliche Herz?","a":"Vier"},
+{"q":"Welches Tier ist das schnellste an Land?","a":"Gepard"},
+{"q":"Was misst die Einheit Dezibel?","a":"Schallpegel"},
+{"q":"Wie heißt die äußerste feste Schicht der Erde?","a":"Erdkruste"},
+{"q":"Welche Tiere verwandeln sich von Raupen?","a":"Schmetterlinge"},
+{"q":"Wie nennt man die Angst vor engen Räumen?","a":"Klaustrophobie"},
+{"q":"Welches Element hat das chemische Symbol Au?","a":"Gold"},
+{"q":"Was ist die Hauptzutat von Glas?","a":"Sand"},
+{"q":"Wie viele Arme hat ein Seestern meistens?","a":"Fünf"},
+{"q":"Welcher Sinn ist mit der Nase verbunden?","a":"Riechen"},
+{"q":"Was entsteht, wenn Wasser verdampft und wieder kondensiert?","a":"Wolken"},
+{"q":"Wie nennt man die Wissenschaft von den Sternen?","a":"Astronomie"},
+{"q":"Welches Tier ist ein Säugetier und kann fliegen?","a":"Fledermaus"},
+{"q":"Welche Zahl steht für den pH-Wert von neutralem Wasser ungefähr?","a":"Sieben"},
+{"q":"Welches Gas brauchen Menschen für die Zellatmung?","a":"Sauerstoff"},
+{"q":"Wie nennt man die Verwandlung eines Eis zu einem erwachsenen Frosch?","a":"Metamorphose"},
+{"q":"Welches Organ steuert den menschlichen Körper?","a":"Gehirn"},
+{"q":"Wie heißt der Vorgang, bei dem Wasser durch Pflanzenblätter abgegeben wird?","a":"Transpiration"},
+{"q":"Welcher Kontinent ist am kältesten?","a":"Antarktika"}
+]},{"name":"60 Fragen 3 – Geschichte","questions":[
+{"q":"In welchem Jahr fiel die Berliner Mauer?","a":"1989"},
+{"q":"Wer war der erste Mensch auf dem Mond?","a":"Neil Armstrong"},
+{"q":"Wie hieß das Schiff, das 1912 sank?","a":"Titanic"},
+{"q":"Welche antike Stadt wurde beim Ausbruch des Vesuvs verschüttet?","a":"Pompeji"},
+{"q":"Wer war der erste Bundeskanzler der Bundesrepublik Deutschland?","a":"Konrad Adenauer"},
+{"q":"In welchem Jahr endete der Zweite Weltkrieg in Europa?","a":"1945"},
+{"q":"Welche Mauer teilte Berlin jahrzehntelang?","a":"Berliner Mauer"},
+{"q":"Wer war die ägyptische Königin, die mit Caesar und Antonius verbunden war?","a":"Kleopatra"},
+{"q":"In welchem Land begann die Renaissance?","a":"Italien"},
+{"q":"Wer erfand den Buchdruck mit beweglichen Lettern in Europa?","a":"Johannes Gutenberg"},
+{"q":"Wie hieß der französische Kaiser, der 1815 bei Waterloo besiegt wurde?","a":"Napoleon Bonaparte"},
+{"q":"Welche antike Kultur baute die Stadt Chichén Itzá?","a":"Maya"},
+{"q":"In welchem Jahr begann der Erste Weltkrieg?","a":"1914"},
+{"q":"Wer war der erste Präsident der USA?","a":"George Washington"},
+{"q":"Welche Revolution begann 1789?","a":"Französische Revolution"},
+{"q":"Wie hieß die Hauptstadt des Byzantinischen Reiches?","a":"Konstantinopel"},
+{"q":"Welcher Entdecker erreichte 1492 die Karibik?","a":"Christoph Kolumbus"},
+{"q":"Wie hieß die politische Grenze zwischen Ost- und Westeuropa im Kalten Krieg?","a":"Eiserner Vorhang"},
+{"q":"Wer war die erste Frau im Weltall?","a":"Walentina Tereschkowa"},
+{"q":"In welchem Jahr wurde die Europäische Union offiziell gegründet?","a":"1993"},
+{"q":"Welche Stadt war Zentrum des Römischen Reiches?","a":"Rom"},
+{"q":"Wer veröffentlichte 1517 seine 95 Thesen?","a":"Martin Luther"},
+{"q":"Wie hieß die Epoche der großen Burgen und Ritter in Europa?","a":"Mittelalter"},
+{"q":"Welcher Krieg dauerte von 1939 bis 1945?","a":"Zweiter Weltkrieg"},
+{"q":"Wer war der britische Premierminister während eines großen Teils des Zweiten Weltkriegs?","a":"Winston Churchill"},
+{"q":"Welche antike Stadt gilt als Wiege der Demokratie?","a":"Athen"},
+{"q":"In welchem Jahr wurde die deutsche Wiedervereinigung vollzogen?","a":"1990"},
+{"q":"Wer war der erste Mensch im Weltraum?","a":"Juri Gagarin"},
+{"q":"Wie hieß die berühmte Handelsroute zwischen Europa und Asien?","a":"Seidenstraße"},
+{"q":"Welches Reich wurde von Dschingis Khan gegründet?","a":"Mongolisches Reich"},
+{"q":"Wer war der erste römische Kaiser?","a":"Augustus"},
+{"q":"In welchem Land begann die Industrielle Revolution?","a":"Großbritannien"},
+{"q":"Wie hieß die Revolution in Russland im Jahr 1917?","a":"Oktoberrevolution"},
+{"q":"Welche Stadt wurde 1945 mit einer Atombombe angegriffen, neben Nagasaki?","a":"Hiroshima"},
+{"q":"Wer war Nelson Mandela?","a":"Anti-Apartheid-Kämpfer und südafrikanischer Präsident"},
+{"q":"Welche antike Kultur errichtete die Pyramiden von Gizeh?","a":"Altes Ägypten"},
+{"q":"Wie hieß die erste dauerhaft erfolgreiche englische Kolonie in Nordamerika?","a":"Jamestown"},
+{"q":"Welcher Vertrag beendete 1919 offiziell den Krieg mit Deutschland?","a":"Vertrag von Versailles"},
+{"q":"Wer war Jeanne d’Arc?","a":"Französische Nationalheldin"},
+{"q":"Welche Stadt war 1969 Schauplatz der ersten Mondlandung im übertragenen Sinn?","a":"Houston war das Kontrollzentrum"},
+{"q":"Wie hieß die Seuche, die im 14. Jahrhundert Europa verwüstete?","a":"Schwarzer Tod"},
+{"q":"Wer war der letzte Zar Russlands?","a":"Nikolaus II."},
+{"q":"Welches Volk baute das Kolosseum?","a":"Römer"},
+{"q":"In welchem Jahr wurde die Magna Carta besiegelt?","a":"1215"},
+{"q":"Wer war der Anführer der Unabhängigkeitsbewegung Indiens mit gewaltlosem Widerstand?","a":"Mahatma Gandhi"},
+{"q":"Welche Stadt war Hauptstadt des Deutschen Kaiserreichs?","a":"Berlin"},
+{"q":"Wie hieß die antike Handels- und Seemacht im heutigen Libanon?","a":"Phönizier"},
+{"q":"Welche berühmte Schlacht fand 1066 in England statt?","a":"Schlacht bei Hastings"},
+{"q":"Wer malte die Decke der Sixtinischen Kapelle?","a":"Michelangelo"},
+{"q":"Welches Land schenkte den USA die Freiheitsstatue?","a":"Frankreich"},
+{"q":"In welchem Jahr wurde die NATO gegründet?","a":"1949"},
+{"q":"Wie hieß der erste künstliche Satellit der Erde?","a":"Sputnik 1"},
+{"q":"Wer war der erste deutsche Kaiser des Deutschen Reiches von 1871?","a":"Wilhelm I."},
+{"q":"Welche Stadt wurde 79 n. Chr. durch den Vesuv-Ausbruch verschüttet?","a":"Pompeji"},
+{"q":"Welcher US-Präsident verkündete die Emanzipationsproklamation?","a":"Abraham Lincoln"},
+{"q":"Wie hieß die Teilung Deutschlands in zwei Staaten nach dem Krieg?","a":"BRD und DDR"},
+{"q":"Welche antike Königin regierte in Ägypten und war mit Caesar verbunden?","a":"Kleopatra"},
+{"q":"In welchem Jahr begann die Französische Revolution?","a":"1789"},
+{"q":"Wie heißt das historische Zeitalter zwischen Antike und Neuzeit?","a":"Mittelalter"},
+{"q":"Wer war der erste Mensch, der den Südpol erreichte?","a":"Roald Amundsen"}
+]},{"name":"60 Fragen 4 – Kultur, Sport & Unterhaltung","questions":[
+{"q":"Wie viele Spieler hat eine Fußballmannschaft auf dem Feld?","a":"Elf"},
+{"q":"Wer schrieb die Harry-Potter-Bücher?","a":"J. K. Rowling"},
+{"q":"Wie viele Ringe hat das olympische Symbol?","a":"Fünf"},
+{"q":"Welche Sportart spielt man in Wimbledon?","a":"Tennis"},
+{"q":"Wer malte die Mona Lisa?","a":"Leonardo da Vinci"},
+{"q":"Wie heißt der Cowboy aus Toy Story?","a":"Woody"},
+{"q":"Wie viele Felder hat ein Schachbrett?","a":"64"},
+{"q":"Welche Band veröffentlichte das Album Abbey Road?","a":"The Beatles"},
+{"q":"Wie heißt der Zauberschüler mit der Blitznarbe?","a":"Harry Potter"},
+{"q":"In welcher Sportart gibt es einen Slam Dunk?","a":"Basketball"},
+{"q":"Wer komponierte die 9. Sinfonie mit der Ode an die Freude?","a":"Ludwig van Beethoven"},
+{"q":"Wie heißt die Heimat von SpongeBob?","a":"Bikini Bottom"},
+{"q":"Wie viele Punkte zählt ein Touchdown im American Football?","a":"Sechs"},
+{"q":"Welche Farbe hat der Gürtel im Judo als höchster üblicher Rang?","a":"Schwarz"},
+{"q":"Wer spielte Jack in dem Film Titanic?","a":"Leonardo DiCaprio"},
+{"q":"Wie heißt der Löwe in Der König der Löwen?","a":"Simba"},
+{"q":"Welche Sportart ist mit dem Begriff Birdie verbunden?","a":"Golf"},
+{"q":"Wer schrieb Romeo und Julia?","a":"William Shakespeare"},
+{"q":"Wie viele Figuren hat jeder Spieler zu Beginn einer Schachpartie?","a":"16"},
+{"q":"Welche Sängerin wird oft Queen of Pop genannt?","a":"Madonna"},
+{"q":"Wie heißt der berühmte Detektiv aus der Baker Street?","a":"Sherlock Holmes"},
+{"q":"Welche Sportart betreibt man bei der Tour de France?","a":"Radsport"},
+{"q":"Wie heißt die Schule in der Serie Wednesday?","a":"Nevermore Academy"},
+{"q":"Welches Instrument hat normalerweise 88 Tasten?","a":"Klavier"},
+{"q":"Wie viele Spieler stehen bei Volleyball pro Team auf dem Feld?","a":"Sechs"},
+{"q":"Wer malte die Sternennacht?","a":"Vincent van Gogh"},
+{"q":"Wie heißt der grüne Oger aus dem gleichnamigen Film?","a":"Shrek"},
+{"q":"Welche Sportart nutzt einen Puck?","a":"Eishockey"},
+{"q":"Wie heißt die Hauptfigur in Die Tribute von Panem?","a":"Katniss Everdeen"},
+{"q":"Welche Stadt ist für den Karneval mit Sambaschulen berühmt?","a":"Rio de Janeiro"},
+{"q":"Wie nennt man die japanische Kunst des Papierfaltens?","a":"Origami"},
+{"q":"Wie viele Minuten dauert ein reguläres Fußballspiel ohne Nachspielzeit?","a":"90"},
+{"q":"Welche Figur sagt häufig „Möge die Macht mit dir sein“?","a":"Figuren aus Star Wars"},
+{"q":"Wer ist der Autor von Der kleine Prinz?","a":"Antoine de Saint-Exupéry"},
+{"q":"Welche Sportart wird bei den US Open gespielt?","a":"Tennis"},
+{"q":"Wie heißt die Eiskönigin aus dem Disney-Film?","a":"Elsa"},
+{"q":"Welcher Künstler ist für das Bild Guernica bekannt?","a":"Pablo Picasso"},
+{"q":"Wie viele Saiten hat eine klassische Gitarre?","a":"Sechs"},
+{"q":"In welcher Sportart gibt es einen Aufschlag und einen Volley?","a":"Tennis"},
+{"q":"Wie heißt der Zauberer mit dem grauen Bart in Der Herr der Ringe?","a":"Gandalf"},
+{"q":"Welches Land gewann die Fußball-WM der Männer 2014?","a":"Deutschland"},
+{"q":"Wie heißt die Puppe aus dem Film mit Margot Robbie?","a":"Barbie"},
+{"q":"Welcher Komponist war als „Wunderkind“ bekannt und hieß Wolfgang Amadeus?","a":"Mozart"},
+{"q":"Wie nennt man ein Buch, das das Leben einer Person beschreibt und von ihr selbst geschrieben wurde?","a":"Autobiografie"},
+{"q":"Welche Sportart kombiniert Skilanglauf und Schießen?","a":"Biathlon"},
+{"q":"Wie heißt der Roboter in Star Wars, der oft neben C-3PO zu sehen ist?","a":"R2-D2"},
+{"q":"Wie viele Spieler hat ein Basketballteam gleichzeitig auf dem Feld?","a":"Fünf"},
+{"q":"Welcher Maler schnitt sich einen Teil seines Ohres ab?","a":"Vincent van Gogh"},
+{"q":"Wie heißt die Stadt, in der die Oper La Scala steht?","a":"Mailand"},
+{"q":"Welche Farbe hat Pikachu?","a":"Gelb"},
+{"q":"Wie nennt man die Person, die in einem Film Regie führt?","a":"Regisseur"},
+{"q":"Welche Sportart ist mit dem Begriff Checkmate verbunden?","a":"Schach"},
+{"q":"Wie heißt die Hauptfigur aus Der Hobbit?","a":"Bilbo Beutlin"},
+{"q":"Welches Instrument spielt man mit einem Bogen und hält es unter dem Kinn?","a":"Violine"},
+{"q":"Wie heißt die fiktive Stadt von Batman?","a":"Gotham City"},
+{"q":"Wie viele Spieler hat ein Handballteam auf dem Feld inklusive Torwart?","a":"Sieben"},
+{"q":"Welche Sängerin veröffentlichte das Album 1989?","a":"Taylor Swift"},
+{"q":"Wie heißt der berühmte Bär von A. A. Milne?","a":"Winnie Puuh"},
+{"q":"Welche Sportart ist mit dem Begriff „Pole Position“ verbunden?","a":"Motorsport"},
+{"q":"Wie heißt die berühmte Oper von Bizet mit einer spanischen Hauptfigur?","a":"Carmen"}
+]},
+{"name":"60 Fragen 5 – Buntes Allgemeinwissen","questions":[
+{"q":"Wie viele Tage hat ein Schaltjahr?","a":"366"},
+{"q":"Wie viele Minuten hat eine Stunde?","a":"60"},
+{"q":"Welche Währung hat Japan?","a":"Yen"},
+{"q":"Wie heißt die App mit dem Geist-Logo?","a":"Snapchat"},
+{"q":"Wie viele Seiten hat ein Würfel?","a":"Sechs"},
+{"q":"Welcher Monat hat normalerweise 28 Tage?","a":"Februar"},
+{"q":"Was ist die kleinste Primzahl?","a":"Zwei"},
+{"q":"Wie viele Bundesländer hat Deutschland?","a":"16"},
+{"q":"Welche Sprache spricht man hauptsächlich in Brasilien?","a":"Portugiesisch"},
+{"q":"Wie heißt das Gerät zum Messen von Luftdruck?","a":"Barometer"},
+{"q":"Wie viele Nullen hat eine Million?","a":"Sechs"},
+{"q":"Welches Tier ist auf dem Logo des WWF?","a":"Panda"},
+{"q":"Welche Farbe entsteht aus Blau und Gelb?","a":"Grün"},
+{"q":"Wie nennt man ein Vieleck mit acht Seiten?","a":"Achteck"},
+{"q":"Was ist die Hauptstadt der Schweiz?","a":"Bern"},
+{"q":"Wie viele Stunden hat ein Tag?","a":"24"},
+{"q":"Welcher Feiertag wird am 31. Oktober in vielen Ländern gefeiert?","a":"Halloween"},
+{"q":"Wie heißt die Währung der USA?","a":"US-Dollar"},
+{"q":"Welches Datum ist der deutsche Nationalfeiertag?","a":"3. Oktober"},
+{"q":"Wie viele Buchstaben hat das deutsche Alphabet ohne Umlaute und ß?","a":"26"},
+{"q":"Wie nennt man ein Wort, das vorwärts und rückwärts gleich gelesen wird?","a":"Palindrom"},
+{"q":"Wie viele Zentimeter sind ein Meter?","a":"100"},
+{"q":"Welches Verkehrsmittel fährt auf Schienen und unter der Stadt?","a":"U-Bahn"},
+{"q":"Wie heißt die Hauptstadt der Niederlande?","a":"Amsterdam"},
+{"q":"Welche Farbe hat eine typische Warnweste?","a":"Neongelb oder Orange"},
+{"q":"Wie viele Monate haben 31 Tage?","a":"Sieben"},
+{"q":"Wie heißt das Symbol @ auf Deutsch?","a":"At-Zeichen"},
+{"q":"Welches Land ist für die Erfindung der Pizza in ihrer modernen Form bekannt?","a":"Italien"},
+{"q":"Wie viele Gramm sind ein Kilogramm?","a":"1000"},
+{"q":"Wie heißt die Hauptstadt von Tschechien?","a":"Prag"},
+{"q":"Welcher Wochentag kommt nach Mittwoch?","a":"Donnerstag"},
+{"q":"Was ist die Hälfte von 250?","a":"125"},
+{"q":"Wie nennt man die Lehre von Geld und Wirtschaft?","a":"Ökonomie"},
+{"q":"Wie viele Farben hat ein klassischer Regenbogen?","a":"Sieben"},
+{"q":"Welche Form hat ein Stoppschild in Deutschland?","a":"Achteck"},
+{"q":"Wie heißt die Hauptstadt von Neuseeland?","a":"Wellington"},
+{"q":"Welches Land hat die Telefonvorwahl +49?","a":"Deutschland"},
+{"q":"Wie viele Sekunden hat eine Minute?","a":"60"},
+{"q":"Wie nennt man die Angst vor Spinnen?","a":"Arachnophobie"},
+{"q":"Welches Obst ist die Hauptzutat von Guacamole?","a":"Avocado"},
+{"q":"Was ist 12 mal 12?","a":"144"},
+{"q":"Wie heißt die Hauptstadt von Ägypten?","a":"Kairo"},
+{"q":"Welcher Monat kommt vor September?","a":"August"},
+{"q":"Wie nennt man eine Person, die Essen in einem Restaurant serviert?","a":"Kellner oder Servicekraft"},
+{"q":"Welche Einheit misst Entfernungen auf See?","a":"Seemeile"},
+{"q":"Wie viele Ecken hat ein Dreieck?","a":"Drei"},
+{"q":"Welches Land ist für die Erfindung des K-Pop als globales Genre bekannt?","a":"Südkorea"},
+{"q":"Wie heißt die Hauptstadt von Südafrika, in der das Parlament sitzt?","a":"Kapstadt"},
+{"q":"Wie nennt man das Geld, das man für Arbeit erhält?","a":"Lohn oder Gehalt"},
+{"q":"Welches Metall wird häufig für Getränkedosen verwendet?","a":"Aluminium"},
+{"q":"Wie viele Bundesstaaten haben die USA?","a":"50"},
+{"q":"Wie heißt die Hauptstadt von der Türkei?","a":"Ankara"},
+{"q":"Was ist 100 geteilt durch 4?","a":"25"},
+{"q":"Wie nennt man eine Sammlung von Landkarten?","a":"Atlas"},
+{"q":"Welche Farbe hat eine reife Banane meistens?","a":"Gelb"},
+{"q":"Wie viele Tage hat eine Woche?","a":"Sieben"},
+{"q":"Welches Land hat die Hauptstadt Reykjavík?","a":"Island"},
+{"q":"Wie nennt man den Tag vor heute?","a":"Gestern"},
+{"q":"Welche Zahl ist die römische Ziffer X?","a":"Zehn"},
+{"q":"Wie heißt die Hauptstadt von China?","a":"Peking"}
+]}];const SUPABASE_URL="DEINE_SUPABASE_PROJECT_URL";
+const SUPABASE_KEY="DEIN_SUPABASE_PUBLISHABLE_KEY";
+
+let sb=null,channel=null,state=null,role=null,clientId=crypto.randomUUID(),myName="",room="",timerHandle=null;
+const $=id=>document.getElementById(id);
+
+function msg(t){$("toast").textContent=t;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",3500)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function show(id){["home","lobby","game","spectatorPanel","endPanel"].forEach(x=>$(x).classList.add("hidden"));$(id).classList.remove("hidden")}
+function ready(){if(!window.supabase){msg("Supabase konnte nicht geladen werden.");return false}if(SUPABASE_URL.includes("DEINE_")||SUPABASE_KEY.includes("DEIN_")){msg("Bitte zuerst Supabase-URL und Publishable Key im Code eintragen.");return false}if(!sb)sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);return true}
+function makeCode(){return Math.random().toString(36).slice(2,8).toUpperCase()}
+function baseState(pack){return {room,phase:"lobby",players:[],packIndex:pack,questionIndex:0,roundNumber:0,turn:0,current:null,seconds:180,votes:{},voted:[],history:[],message:"Warte auf den Host.",flash:""}}
+function send(type,payload={}){if(channel)channel.send({type:"broadcast",event:type,payload})}
+function publish(){if(role==="host"&&state)send("state",{state})}
+
+function subscribeRoom(code){return new Promise((resolve,reject)=>{room=code;channel=sb.channel("lol-room-"+room,{config:{broadcast:{self:false},presence:{key:clientId}}});
+channel.on("broadcast",{event:"state"},({payload})=>{if(role!=="host"&&payload.state){state=payload.state;render()}})
+.on("broadcast",{event:"join"},({payload})=>{if(role==="host"&&!state.players.some(p=>p.id===payload.id)){state.players.push({id:payload.id,name:payload.name,hearts:3,eliminated:false});publish();render()}})
+.on("broadcast",{event:"sync"},()=>{if(role==="host")publish()})
+.on("broadcast",{event:"vote"},({payload})=>{if(role==="host"&&state.phase==="voting"&&!state.voted.includes(payload.id)&&state.players.some(p=>p.id===payload.id&&!p.eliminated)&&state.players.some(p=>p.id===payload.target&&!p.eliminated)){state.votes[payload.id]=payload.target;state.voted.push(payload.id);publish();render()}})
+.subscribe(status=>{if(status==="SUBSCRIBED"){channel.track({id:clientId,role});resolve()}if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")reject(new Error("Verbindung fehlgeschlagen"))})})}
+
+async function createRoom(){if(!ready())return;role="host";myName=$("hostName").value.trim()||"Host";room=makeCode();state=baseState(Number($("packSelect").value));state.hostName=myName;try{await subscribeRoom(room);show("lobby");render()}catch(e){msg(e.message)}}
+async function joinRoom(){if(!ready())return;role="player";myName=$("playerName").value.trim();room=$("joinCode").value.trim().toUpperCase();if(!myName||room.length!==6){msg("Bitte Namen und sechsstelligen Raumcode eingeben.");return}try{await subscribeRoom(room);send("join",{id:clientId,name:myName});setTimeout(()=>send("sync",{}),600);show("lobby");render()}catch(e){msg("Raum nicht gefunden oder Verbindung fehlgeschlagen.")}}
+
+function render(){if(!state)return;$("roomCodeView").textContent=room;$("rolePill").textContent=role==="host"?"HOST":"SPIELER";$("playerCount").textContent="("+state.players.length+")";$("lobbyPlayers").innerHTML=state.players.map(p=>`<div class="player"><div class="name">${esc(p.name)}</div><div class="hearts">❤️❤️❤️</div></div>`).join("")||'<p class="muted">Noch keine Spieler.</p>';$("startBtn").disabled=state.players.length<1;
+if(state.phase==="lobby"){show("lobby");$("hostLobbyControls").classList.toggle("hidden",role!=="host");$("guestLobbyNote").classList.toggle("hidden",role==="host");return}
+show("game");$("roundTitle").textContent="Runde "+state.roundNumber;$("packLabel").textContent=PACKS[state.packIndex].name+" · Frage "+Math.min(state.questionIndex,60)+"/60";$("timer").textContent=fmt(state.seconds);$("timeBar").style.width=(state.seconds/180*100)+"%";$("phaseNotice").textContent=state.phase==="voting"?"Abstimmung läuft – jeder aktive Spieler hat eine Stimme.":state.message||"Fragerunde läuft.";
+let alive=state.players.filter(p=>!p.eliminated);$("activeCount").textContent=alive.length+" aktiv · "+(state.players.length-alive.length)+" Zuschauer";
+$("playersGrid").innerHTML=state.players.map(p=>{let active=state.current&&state.current.playerId===p.id&&state.phase==="questions";let canSee=role==="host"||p.id===clientId||p.eliminated;return `<div class="player ${active?"active":""} ${p.eliminated?"out":""}"><div class="name">${esc(p.name)} ${p.eliminated?'<span class="pill">Zuschauer</span>':""}</div><div class="hearts">${"❤️".repeat(p.hearts)}${"🖤".repeat(3-p.hearts)}</div>${active?`<div class="question">${esc(state.current.q)}</div>`:""}${active&&canSee?`<div class="answer">Antwort: ${esc(state.current.a)}</div>`:""}${state.phase==="voting"&&!p.eliminated&&role==="player"?`<button class="voteBtn pink" onclick="castVote('${p.id}')" ${state.voted.includes(clientId)?"disabled":""}>♥ Vote</button>`:""}${state.phase==="voting"&&role==="host"?`<div class="small muted">Stimmen: ${Object.values(state.votes).filter(v=>v===p.id).length}</div>`:""}</div>`}).join("");
+$("hostQuestionPanel").classList.toggle("hidden",role!=="host");$("playerWaitPanel").classList.toggle("hidden",role==="host");$("hostVoteEnd").classList.toggle("hidden",role!=="host"||state.phase!=="voting");$("hostVotePanel").classList.toggle("hidden",role!=="host"||state.phase!=="voting"||alive.length!==2);
+$("correctBtn").disabled=state.phase!=="questions"||!state.current;$("wrongBtn").disabled=state.phase!=="questions"||!state.current;$("currentQuestion").textContent=state.current?state.current.q:"Keine aktuelle Frage.";$("hostAnswer").textContent=state.current?"Richtige Antwort: "+state.current.a:"";$("currentQuestion").className="questionbox "+(state.flash||"");$("turnLabel").textContent=state.current?"Jetzt dran: "+(state.players.find(p=>p.id===state.current.playerId)?.name||"Spieler"):"Warte auf nächste Frage.";
+$("playerWaitText").textContent=state.phase==="voting"?"Wähle genau einen Spieler auf dessen Karte.":state.current&&state.current.playerId===clientId?"Du bist dran! Beantworte die Frage laut.":"Warte, bis du an der Reihe bist.";
+$("nextPackBtn").classList.toggle("hidden",role!=="host"||state.questionIndex<60);$("endRoundBtn").classList.toggle("hidden",state.phase!=="questions");$("hostVoteSelect").innerHTML=alive.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");
+$("spectatorPanel").classList.toggle("hidden",!state.players.some(p=>p.id===clientId&&p.eliminated));$("endPanel").classList.toggle("hidden",state.phase!=="ended");if(state.phase==="ended")$("endText").textContent=state.message||"Das Spiel ist vorbei."}
+
+function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function nextQuestion(){let active=state.players.filter(p=>!p.eliminated);if(!active.length){state.phase="ended";state.message="Keine aktiven Spieler mehr.";return}if(state.questionIndex>=60){state.current=null;state.message="Paket abgeschlossen – wähle das nächste Paket.";return}let player=active[state.turn%active.length],qa=PACKS[state.packIndex].questions[state.questionIndex];state.current={playerId:player.id,q:qa.q,a:qa.a};state.turn++;state.questionIndex++;state.flash=""}
+function startTimer(){clearInterval(timerHandle);timerHandle=setInterval(()=>{if(state.phase!=="questions"){clearInterval(timerHandle);return}state.seconds--;if(state.seconds<=0){state.seconds=0;beginVoting()}else{publish();render()}},1000)}
+function startRound(){if(!state.players.length)return;state.phase="questions";state.seconds=180;state.votes={};state.voted=[];state.message="Fragerunde läuft.";state.current=null;state.turn=0;state.roundNumber++;nextQuestion();publish();render();startTimer()}
+function markAnswer(ok){if(!state.current||state.phase!=="questions")return;state.flash=ok?"good":"bad";state.history.push({playerId:state.current.playerId,question:state.current.q,correct:ok});publish();render();setTimeout(()=>{if(state.phase!=="questions")return;state.flash="";nextQuestion();publish();render()},450)}
+function beginVoting(){clearInterval(timerHandle);state.phase="voting";state.current=null;state.votes={};state.voted=[];state.message="Abstimmung läuft. Jeder aktive Spieler hat genau eine Stimme.";publish();render()}
+function castVote(target){if(role!=="player"||state.phase!=="voting"||state.voted.includes(clientId))return;let me=state.players.find(p=>p.id===clientId);if(!me||me.eliminated)return;send("vote",{id:clientId,target});state.voted.push(clientId);render();msg("Deine Stimme wurde abgegeben.")}
+function hostVote(){if(role!=="host"||state.phase!=="voting"||state.voted.includes("HOST"))return;let target=$("hostVoteSelect").value;if(!target)return;state.votes.HOST=target;state.voted.push("HOST");publish();render();$("hostVoteBtn").disabled=true}
+function endVoting(){if(role!=="host")return;let tally={};Object.values(state.votes).forEach(id=>tally[id]=(tally[id]||0)+1);let max=Math.max(0,...Object.values(tally)),winners=Object.keys(tally).filter(id=>tally[id]===max&&max>0);if(winners.length===1){let p=state.players.find(x=>x.id===winners[0]);if(p){p.hearts=Math.max(0,p.hearts-1);if(p.hearts===0)p.eliminated=true;state.message=p.name+" verliert ein Herz."}}else state.message=winners.length>1?"Gleichstand – niemand verliert ein Herz.":"Keine Stimmen – niemand verliert ein Herz.";
+let alive=state.players.filter(p=>!p.eliminated);state.votes={};state.voted=[];state.seconds=180;state.turn=0;state.current=null;if(alive.length<=1){state.phase="ended";state.message=alive.length===1?alive[0].name+" gewinnt!":"Alle Spieler sind ausgeschieden."}else if(state.questionIndex>=60){state.phase="packdone";state.message+=" Paket abgeschlossen. Wähle das nächste 60er-Paket."}else{state.phase="questions";state.roundNumber++;nextQuestion()}publish();render();if(state.phase==="questions")startTimer()}
+function chooseNextPack(){let choice=prompt("Nummer des nächsten Pakets (1–5):\n"+PACKS.map((p,i)=>(i+1)+": "+p.name).join("\n"));let idx=Number(choice)-1;if(!Number.isInteger(idx)||idx<0||idx>=5||idx===state.packIndex){msg("Ungültige Auswahl.");return}state.packIndex=idx;state.questionIndex=0;state.current=null;state.phase="questions";state.seconds=180;state.turn=0;state.votes={};state.voted=[];state.roundNumber++;state.message="Neues Fragenpaket: "+PACKS[idx].name;nextQuestion();publish();render();startTimer()}
+
+$("createBtn").onclick=createRoom;
+$("joinBtn").onclick=joinRoom;
+$("startBtn").onclick=startRound;
+$("correctBtn").onclick=()=>markAnswer(true);
+$("wrongBtn").onclick=()=>markAnswer(false);
+$("endRoundBtn").onclick=beginVoting;
+$("endVoteBtn").onclick=endVoting;
+$("nextPackBtn").onclick=chooseNextPack;
+$("hostVoteBtn").onclick=hostVote;
+$("backHome").onclick=()=>location.reload();
+$("packSelect").innerHTML=PACKS.map((p,i)=>`<option value="${i}">${p.name}</option>`).join("");
+</script></body></html>
